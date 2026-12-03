@@ -24,15 +24,18 @@ small{color:#79505a}
 
 <header>♥ İlan Vitrini | Yönetici</header>
 
-<main>
-<section class="card">
-<h2>Yeni İlan Ekle</h2>
-<form id="form">
-<label>İlan başlığı</label>
-<input id="title" required placeholder="İlan başlığını yaz">
-
-<label>İlan açıklaması</label>
-<textarea id="description" required rows="4" placeholder="İlan detaylarını yaz"></textarea>
+<main id="adminMain" style="display:none">
+<section class="card" id="loginBox">
+  <h2>Yönetici Girişi</h2>
+  <form id="loginForm">
+    <label>E-posta</label>
+    <input id="loginEmail" type="email" required placeholder="E-posta adresin">
+    <label>Şifre</label>
+    <input id="loginPassword" type="password" required placeholder="Şifren">
+    <button type="submit">Giriş Yap</button>
+    <p id="loginStatus"></p>
+  </form>
+</section>
 
 <label>Fotoğraf seç</label>
 <input id="photo" type="file" accept="image/*" required>
