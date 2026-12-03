@@ -1,35 +1,40 @@
-const config = window.SITE_CONFIG || {};
-const listings = window.LISTINGS || [];
-document.getElementById("siteName").textContent = config.name || "İlan Vitrini";
-document.getElementById("footerName").textContent = config.name || "İlan Vitrini";
+const SUPABASE_URL = "https://ravtzrdsryyjopaziuqs.supabase.co";
+
+// Buraya app.js dosyasındaki aynı publishable key'i koy.
+const SUPABASE_KEY = "sb_publishable_zS83Fhuc_ZJghP5s2LSm-Q_JpGSRix-";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const id = new URLSearchParams(location.search).get("id");
-const item = listings.find(x => x.id === id);
 const container = document.getElementById("detailContent");
 
-if (!item) {
-  container.innerHTML = '<div class="empty-state"><strong>İlan bulunamadı</strong><p>İlan kaldırılmış veya bağlantı hatalı olabilir.</p><a class="back-button" href="index.html">İlanlara dön</a></div>';
-} else {
-  const img = document.createElement("img");
-  img.className = "detail-image";
-  img.src = item.image;
-  img.alt = item.alt || "İlan görseli";
-  container.appendChild(img);
+async function loadDetail() {
+  const { data, error } = await db
+    .from("ilanlar")
+    .select("*")
+    .eq("id", id)
+    .single();
 
-  const wa = document.createElement("a");
-  wa.className = "whatsapp-button";
-  const phone = (config.whatsapp || "").replace(/\D/g, "");
-  wa.href = phone ? `https://wa.me/${phone}` : "#";
-  wa.textContent = "♥  WhatsApp ile iletişim";
-  if (!phone) {
-    wa.classList.add("disabled");
-    wa.addEventListener("click", e => {
-      e.preventDefault();
-      alert("WhatsApp numarası daha sonra yönetici ayarlarından eklenecek.");
-    });
-  } else {
-    wa.target = "_blank";
-    wa.rel = "noopener";
+  if (error || !data) {
+    container.textContent = "İlan bulunamadı.";
+    return;
   }
-  container.appendChild(wa);
+
+  const img = document.createElement("img");
+  img.src = data.resim_url;
+  img.className = "detail-image";
+  img.alt = data.baslik || "İlan görseli";
+
+  const title = document.createElement("h2");
+  title.textContent = data.baslik;
+
+  const desc = document.createElement("p");
+  desc.textContent = data.aciklama;
+
+  container.replaceChildren(img, title, desc);
 }
+
+loadDetail();
