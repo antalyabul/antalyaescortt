@@ -86,6 +86,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
   if (error) {
     status.textContent = "Giriş hatası: " + error.message;
+    return;
+}
     
 document.getElementById("loginBox").style.display = "none";
 document.getElementById("adminContent").style.display = "block";
