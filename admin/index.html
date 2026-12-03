@@ -24,31 +24,42 @@ small{color:#79505a}
 
 <header>♥ İlan Vitrini | Yönetici</header>
 
-<main id="adminMain" style="display:none">
-<section class="card" id="loginBox">
-  <h2>Yönetici Girişi</h2>
-  <form id="loginForm">
-    <label>E-posta</label>
-    <input id="loginEmail" type="email" required placeholder="E-posta adresin">
-    <label>Şifre</label>
-    <input id="loginPassword" type="password" required placeholder="Şifren">
-    <button type="submit">Giriş Yap</button>
-    <p id="loginStatus"></p>
-  </form>
-</section>
+<main>
+  <section class="card" id="loginBox">
+    <h2>Yönetici Girişi</h2>
+    <form id="loginForm">
+      <label>E-posta</label>
+      <input id="loginEmail" type="email" required placeholder="E-posta adresin">
+      <label>Şifre</label>
+      <input id="loginPassword" type="password" required placeholder="Şifren">
+      <button type="submit">Giriş Yap</button>
+      <p id="loginStatus"></p>
+    </form>
+  </section>
 
-<label>Fotoğraf seç</label>
-<input id="photo" type="file" accept="image/*" required>
+  <div id="adminContent" style="display:none">
+    <section class="card">
+      <h2>Yeni İlan Ekle</h2>
+      <form id="form">
+        <label>İlan başlığı</label>
+        <input id="title" required placeholder="İlan başlığını yaz">
 
-<button type="submit" id="submit">+ İlanı Ekle</button>
-<p id="status"></p>
-</form>
-</section>
+        <label>İlan açıklaması</label>
+        <textarea id="description" required rows="4" placeholder="İlan detaylarını yaz"></textarea>
 
-<section class="card">
-<h2>Yayınlanan İlanlar</h2>
-<div id="list">Yükleniyor...</div>
-</section>
+        <label>Fotoğraf seç</label>
+        <input id="photo" type="file" accept="image/*" required>
+
+        <button type="submit" id="submit">+ İlanı Ekle</button>
+        <p id="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Yayınlanan İlanlar</h2>
+      <div id="list">Yükleniyor...</div>
+    </section>
+  </div>
 </main>
 
 <script>
@@ -75,12 +86,9 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
   if (error) {
     status.textContent = "Giriş hatası: " + error.message;
-    return;
-  }
-
-  document.getElementById("loginBox").style.display = "none";
-  document.getElementById("adminMain").style.display = "block";
-
+    
+document.getElementById("loginBox").style.display = "none";
+document.getElementById("adminContent").style.display = "block";
   await render();
 });
 const BUCKET = "ilan-gorselleri";
