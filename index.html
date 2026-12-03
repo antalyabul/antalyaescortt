@@ -1,6 +1,50 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<style>
+/* Başlıkların yumuşakça görünmesi */
+h1, h2, h3 {
+  animation: baslikGel 1s ease both;
+}
+
+/* İlan kartlarının görünmesi */
+article, .ilan-karti, .ilan-card, .listing-card, .card {
+  animation: kartGel 0.8s ease both;
+}
+
+/* Butonların hareketi */
+button, .button, a.btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+button:hover, .button:hover, a.btn:hover {
+  transform: scale(1.05);
+}
+
+/* Animasyonlar */
+@keyframes baslikGel {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kartGel {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="ANTALYA ESC">
