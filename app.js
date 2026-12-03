@@ -11,6 +11,18 @@ const pageLabel = document.getElementById("pageLabel");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 
+// İlanları rastgele karıştır
+function shuffleListings(items) {
+  const shuffled = [...items];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
 async function loadListings() {
   grid.innerHTML = '<p>İlanlar yükleniyor...</p>';
 
@@ -29,8 +41,11 @@ async function loadListings() {
       throw new Error("İlanlar alınamadı: " + response.status);
     }
 
-    listings = await response.json();
+    const data = await response.json();
+    listings = shuffleListings(data);
+    page = 1;
     render();
+
   } catch (error) {
     console.error(error);
     grid.innerHTML =
@@ -82,6 +97,7 @@ prev.addEventListener("click", () => {
 
 next.addEventListener("click", () => {
   const totalPages = Math.max(1, Math.ceil(listings.length / PER_PAGE));
+
   if (page < totalPages) {
     page++;
     render();
@@ -89,4 +105,14 @@ next.addEventListener("click", () => {
   }
 });
 
+// İlk açılışta yükle
 loadListings();
+
+// Her 30 saniyede bir yeniden karıştır
+setInterval(() => {
+  if (listings.length > 1) {
+    listings = shuffleListings(listings);
+    page = 1;
+    render();
+  }
+}, 30000);
