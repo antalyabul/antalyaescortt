@@ -24,7 +24,7 @@ function shuffleListings(items) {
 }
 
 async function loadListings() {
-  grid.innerHTML = '<p>İlanlar yükleniyor...</p>';
+  grid.innerHTML = '<p>ANTALYANIN ATEŞLİ KADINLARI...</p>';
 
   try {
     const response = await fetch(
@@ -115,4 +115,4 @@ setInterval(() => {
     page = 1;
     render();
   }
-}, 5000);
+}, 3000 );
