@@ -16,7 +16,7 @@ async function loadListings() {
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/ilanlar?select=id,baslik,aciklama,resim_url,created_at&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/ilanlar?select=id,baslik,aciklama,resim_url,created_at,kategori&kategori=eq.genel&order=created_at.desc`,
       {
         headers: {
           apikey: SUPABASE_KEY,
