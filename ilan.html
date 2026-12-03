@@ -1,22 +1,31 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="İlan detayları">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Antalya genel ilan platformu ilan detayları">
   <title>İlan Detayı</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="heart">♥</span><span id="siteName">İlan Vitrini</span></a>
+    <a class="brand" href="index.html">
+      <span>♥</span>
+      <span>Antalya İlan Platformu</span>
+    </a>
     <a class="back-link" href="index.html">← İlanlara dön</a>
   </header>
+
   <main class="detail-page">
-    <div id="detailContent" class="detail-content"></div>
+    <div id="detailContent" class="detail-content">
+      <p>İlan yükleniyor...</p>
+    </div>
   </main>
-  <footer>♥ <span id="footerName">İlan Vitrini</span></footer>
-  <script src="listings.js"></script>
+
+  <footer>Antalya İlan Platformu</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="detail.js"></script>
 </body>
 </html>
