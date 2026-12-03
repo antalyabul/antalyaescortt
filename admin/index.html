@@ -12,7 +12,7 @@ body{margin:0;padding:18px;background:#fff3f5;color:#681b2a;font-family:Arial}
 header{background:#991b30;color:white;padding:20px;border-radius:12px;font-size:22px;font-weight:bold}
 main{max-width:650px;margin:22px auto}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 12px #0001}
-input,textarea{width:100%;padding:13px;margin:9px 0 16px;border:1px solid #dfb5bd;border-radius:8px;font-size:16px}
+input,textarea,select{width:100%;padding:13px;margin:9px 0 16px;border:1px solid #dfb5bd;border-radius:8px;font-size:16px}
 button{border:0;border-radius:8px;padding:13px 18px;background:#a51d35;color:white;font-size:16px}
 .item{border:1px solid #eccbd1;padding:12px;border-radius:12px;margin:12px 0}
 .preview{width:100%;max-height:260px;object-fit:contain}
@@ -21,151 +21,126 @@ small{color:#79505a}
 </style>
 </head>
 <body>
-
-<header>♥ İlan Vitrini | Yönetici</header>
-
+<header>♥ Antalya İlan Platformu | Yönetici</header>
 <main>
-  <section class="card" id="loginBox">
-    <h2>Yönetici Girişi</h2>
-    <form id="loginForm">
-      <label>E-posta</label>
-      <input id="loginEmail" type="email" required placeholder="E-posta adresin">
-      <label>Şifre</label>
-      <input id="loginPassword" type="password" required placeholder="Şifren">
-      <button type="submit">Giriş Yap</button>
-      <p id="loginStatus"></p>
-    </form>
-  </section>
+<section class="card" id="loginBox">
+<h2>Yönetici Girişi</h2>
+<form id="loginForm">
+<label>E-posta</label>
+<input id="loginEmail" type="email" required placeholder="E-posta adresin">
+<label>Şifre</label>
+<input id="loginPassword" type="password" required placeholder="Şifren">
+<button type="submit">Giriş Yap</button>
+<p id="loginStatus"></p>
+</form>
+</section>
 
-  <div id="adminContent" style="display:none">
-    <section class="card">
-      <h2>Yeni İlan Ekle</h2>
-      <form id="form">
-        <label>İlan başlığı</label>
-        <input id="title" required placeholder="İlan başlığını yaz">
+<div id="adminContent" style="display:none">
+<section class="card">
+<h2>Yeni Genel İlan Ekle</h2>
+<form id="form">
+<label>İlan kategorisi</label>
+<select id="category" required>
+<option value="genel">Genel ilan</option>
+</select>
 
-        <label>İlan açıklaması</label>
-        <textarea id="description" required rows="4" placeholder="İlan detaylarını yaz"></textarea>
+<label>İlan başlığı</label>
+<input id="title" required placeholder="İlan başlığını yaz">
 
-        <label>Fotoğraf seç</label>
-        <input id="photo" type="file" accept="image/*" required>
+<label>İlan açıklaması</label>
+<textarea id="description" required rows="4" placeholder="İlan detaylarını yaz"></textarea>
 
-        <button type="submit" id="submit">+ İlanı Ekle</button>
-        <p id="status"></p>
-      </form>
-    </section>
+<label>Fotoğraf seç</label>
+<input id="photo" type="file" accept="image/*" required>
 
-    <section class="card">
-      <h2>Yayınlanan İlanlar</h2>
-      <div id="list">Yükleniyor...</div>
-    </section>
-  </div>
+<button type="submit" id="submit">+ İlanı Ekle</button>
+<p id="status"></p>
+</form>
+</section>
+
+<section class="card">
+<h2>Yayınlanan Genel İlanlar</h2>
+<div id="list">Yükleniyor...</div>
+</section>
+</div>
 </main>
 
 <script>
-const SUPABASE_URL =
-"https://ravtzrdsryyjopaziuqs.supabase.co";
+const SUPABASE_URL="https://ravtzrdsryyjopaziuqs.supabase.co";
+const SUPABASE_KEY="sb_publishable_zS83Fhuc_ZJghP5s2LSm-Q_JpGSRix-";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const BUCKET="ilan-gorselleri";
 
-const SUPABASE_KEY =
-"sb_publishable_zS83Fhuc_ZJghP5s2LSm-Q_JpGSRix-";
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+const status=document.getElementById("loginStatus");
+status.textContent="Giriş yapılıyor...";
 
-const db = supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const status = document.getElementById("loginStatus");
-  status.textContent = "Giriş yapılıyor...";
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: document.getElementById("loginEmail").value.trim(),
-    password: document.getElementById("loginPassword").value
-  });
-
-  if (error) {
-    status.textContent = "Giriş hatası: " + error.message;
-    return;
-}
-    
-document.getElementById("loginBox").style.display = "none";
-document.getElementById("adminContent").style.display = "block";
-  await render();
+const {error}=await db.auth.signInWithPassword({
+email:document.getElementById("loginEmail").value.trim(),
+password:document.getElementById("loginPassword").value
 });
-const BUCKET = "ilan-gorselleri";
+
+if(error){status.textContent="Giriş hatası: "+error.message;return;}
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("adminContent").style.display="block";
+await render();
+});
 
 async function render(){
-const list = document.getElementById("list");
-list.textContent = "İlanlar yükleniyor...";
+const list=document.getElementById("list");
+list.textContent="İlanlar yükleniyor...";
 
-const {data,error} = await db
-.from("ilanlar")
+const {data,error}=await db.from("ilanlar")
 .select("*")
+.eq("kategori","genel")
 .order("created_at",{ascending:false});
 
-if(error){
-list.textContent = "Hata: " + error.message;
-return;
-}
+if(error){list.textContent="Hata: "+error.message;return;}
+list.innerHTML="";
 
-list.innerHTML = "";
-
-if(!data || data.length===0){
-list.textContent = "Henüz ilan eklenmedi.";
+if(!data||data.length===0){
+list.textContent="Henüz yayınlanan genel ilan yok.";
 return;
 }
 
 data.forEach(ad=>{
 const div=document.createElement("div");
 div.className="item";
-
 const img=document.createElement("img");
 img.className="preview";
-img.src=ad.resim_url || "";
-img.alt=ad.baslik || "İlan görseli";
+img.src=ad.resim_url||"";
+img.alt=ad.baslik||"İlan görseli";
 
 const title=document.createElement("h3");
-title.textContent=ad.baslik || "";
-
+title.textContent=ad.baslik||"";
 const desc=document.createElement("p");
-desc.textContent=ad.aciklama || "";
+desc.textContent=ad.aciklama||"";
 
 const del=document.createElement("button");
 del.className="delete";
 del.textContent="İlanı Sil";
-
 del.onclick=async()=>{
-if(!confirm("Bu ilan silinsin mi?")) return;
-
-const {error}=await db
-.from("ilanlar")
-.delete()
-.eq("id",ad.id);
-
-if(error){
-alert("Silme hatası: "+error.message);
-return;
-}
-render();
+if(!confirm("Bu ilan silinsin mi?"))return;
+const {error}=await db.from("ilanlar").delete().eq("id",ad.id);
+if(error){alert("Silme hatası: "+error.message);return;}
+await render();
 };
-
 div.append(img,title,desc,del);
 list.appendChild(div);
 });
 }
 
-document.getElementById("form").onsubmit=async(e)=>{
+document.getElementById("form").addEventListener("submit",async(e)=>{
 e.preventDefault();
-
 const status=document.getElementById("status");
 const submit=document.getElementById("submit");
-
 const title=document.getElementById("title").value.trim();
 const description=document.getElementById("description").value.trim();
+const category=document.getElementById("category").value;
 const file=document.getElementById("photo").files[0];
-
-if(!file) return;
+if(!file)return;
 
 submit.disabled=true;
 status.textContent="Fotoğraf yükleniyor...";
@@ -174,32 +149,22 @@ try{
 const ext=file.name.split(".").pop();
 const filePath=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
 
-const {error:uploadError}=await db.storage
-.from(BUCKET)
-.upload(filePath,file,{
-contentType:file.type
-});
+const {error:uploadError}=await db.storage.from(BUCKET)
+.upload(filePath,file,{contentType:file.type});
+if(uploadError)throw uploadError;
 
-if(uploadError) throw uploadError;
-
-const {data:urlData}=db.storage
-.from(BUCKET)
-.getPublicUrl(filePath);
-
+const {data:urlData}=db.storage.from(BUCKET).getPublicUrl(filePath);
 status.textContent="İlan kaydediliyor...";
 
-const {error:insertError}=await db
-.from("ilanlar")
-.insert([{
+const {error:insertError}=await db.from("ilanlar").insert([{
 baslik:title,
 aciklama:description,
-resim_url:urlData.publicUrl
+resim_url:urlData.publicUrl,
+kategori:category
 }]);
-
-if(insertError) throw insertError;
+if(insertError)throw insertError;
 
 status.textContent="İlan başarıyla eklendi!";
-
 document.getElementById("form").reset();
 await render();
 
@@ -208,9 +173,8 @@ status.textContent="HATA: "+error.message;
 }finally{
 submit.disabled=false;
 }
-};
-
-render();
+});
 </script>
 </body>
 </html>
+
