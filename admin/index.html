@@ -62,7 +62,27 @@ const db = supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
 
+  const status = document.getElementById("loginStatus");
+  status.textContent = "Giriş yapılıyor...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: document.getElementById("loginEmail").value.trim(),
+    password: document.getElementById("loginPassword").value
+  });
+
+  if (error) {
+    status.textContent = "Giriş hatası: " + error.message;
+    return;
+  }
+
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("adminMain").style.display = "block";
+
+  await render();
+});
 const BUCKET = "ilan-gorselleri";
 
 async function render(){
