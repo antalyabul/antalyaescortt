@@ -1,16 +1,8 @@
 
-const PER_PAGE = 20;
-
 const SUPABASE_URL = "https://ravtzrdsryyjopaziuqs.supabase.co";
-
-// Yönetici panelindeki SUPABASE_KEY değerini buraya kopyala.
 const SUPABASE_KEY = "sb_publishable_zS83Fhuc_ZJghP5s2LSm-Q_JpGSRix-";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const PER_PAGE = 20;
 let listings = [];
 let page = 1;
 
@@ -20,29 +12,34 @@ const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 
 async function loadListings() {
-  grid.textContent = "İlanlar yükleniyor...";
+  grid.innerHTML = '<p>İlanlar yükleniyor...</p>';
 
-  const { data, error } = await db
-    .from("ilanlar")
-    .select("id,baslik,aciklama,resim_url,created_at")
-    .order("created_at", { ascending: false });
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/ilanlar?select=id,baslik,aciklama,resim_url,created_at&order=created_at.desc`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
 
-  if (error) {
-    grid.textContent = "İlan yükleme hatası: " + error.message;
-    return;
+    if (!response.ok) {
+      throw new Error("İlanlar alınamadı: " + response.status);
+    }
+
+    listings = await response.json();
+    render();
+  } catch (error) {
+    console.error(error);
+    grid.innerHTML =
+      '<p>İlanlar yüklenemedi. Bağlantı ayarlarını kontrol etmek gerekiyor.</p>';
   }
-
-  listings = data || [];
-  page = 1;
-  render();
 }
 
 function render() {
-  const totalPages = Math.max(
-    1,
-    Math.ceil(listings.length / PER_PAGE)
-  );
-
+  const totalPages = Math.max(1, Math.ceil(listings.length / PER_PAGE));
   page = Math.min(page, totalPages);
   grid.innerHTML = "";
 
@@ -52,27 +49,23 @@ function render() {
   );
 
   if (!items.length) {
-    grid.textContent = "Henüz ilan eklenmedi.";
+    grid.innerHTML =
+      '<div class="empty-state"><span>♥</span><strong>Henüz ilan eklenmedi</strong></div>';
+  } else {
+    items.forEach((item) => {
+      const link = document.createElement("a");
+      link.className = "listing-card";
+      link.href = `ilan.html?id=${encodeURIComponent(item.id)}`;
+
+      const img = document.createElement("img");
+      img.src = item.resim_url;
+      img.alt = item.baslik || "İlan görseli";
+      img.loading = "lazy";
+
+      link.appendChild(img);
+      grid.appendChild(link);
+    });
   }
-
-  items.forEach(item => {
-    const link = document.createElement("a");
-    link.className = "listing-card";
-    link.href = `ilan.html?id=${encodeURIComponent(item.id)}`;
-
-    const img = document.createElement("img");
-    img.className = "preview";
-    img.src = item.resim_url;
-    img.alt = item.baslik || "İlan görseli";
-    img.loading = "lazy";
-
-    img.onerror = () => {
-      img.alt = "Fotoğraf yüklenemedi";
-    };
-
-    link.appendChild(img);
-    grid.appendChild(link);
-  });
 
   pageLabel.textContent = `${page} / ${totalPages}`;
   prev.disabled = page <= 1;
@@ -88,7 +81,8 @@ prev.addEventListener("click", () => {
 });
 
 next.addEventListener("click", () => {
-  if (page < Math.ceil(listings.length / PER_PAGE)) {
+  const totalPages = Math.max(1, Math.ceil(listings.length / PER_PAGE));
+  if (page < totalPages) {
     page++;
     render();
     window.scrollTo(0, 0);
