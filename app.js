@@ -4,7 +4,7 @@ const PER_PAGE = 20;
 const SUPABASE_URL = "https://ravtzrdsryyjopaziuqs.supabase.co";
 
 // Yönetici panelindeki SUPABASE_KEY değerini buraya kopyala.
-const SUPABASE_KEY = "BURAYA_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_zS83Fhuc_ZJghP5s2LSm-Q_JpGSRix-";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
