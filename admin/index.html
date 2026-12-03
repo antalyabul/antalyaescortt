@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İlan Vitrini - Yönetim Paneli</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbedf0;color:#681b2a;font-family:Arial,sans-serif;padding:20px}
+header{background:#991b30;color:white;padding:22px;border-radius:15px;font-size:24px;font-weight:bold}
+main{max-width:650px;margin:25px auto}
+.card{background:white;padding:22px;border-radius:16px;margin-bottom:20px;box-shadow:0 3px 15px #0001}
+h2{margin-top:0}
+input,textarea{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #dfb5bd;border-radius:9px;font-size:16px}
+button{border:0;border-radius:9px;padding:13px 18px;background:#a51d35;color:white;font-size:16px;font-weight:bold;margin:5px;cursor:pointer}
+.delete{background:#b32635}
+.preview{width:100%;max-height:240px;object-fit:contain}
+.item{border:1px solid #eccbd1;padding:12px;border-radius:12px;margin:12px 0}
+small{color:#79505a}
+</style>
+</head>
+<body>
+<header>♥ İlan Vitrini | Yönetici</header>
+<main>
+<section class="card">
+<h2>Yeni İlan Ekle</h2>
+<form id="form">
+<label>İlan başlığı</label>
+<input id="title" required placeholder="İlan başlığını yaz">
+<label>İlan açıklaması</label>
+<textarea id="description" required rows="4" placeholder="İlan detaylarını yaz"></textarea>
+<label>Fotoğraf seç</label>
+<input id="photo" type="file" accept="image/*" required>
+<button type="submit">+ İlanı Ekle</button>
+</form>
+</section>
+<section class="card">
+<h2>Yayınlanan İlanlar</h2>
+<div id="list"></div>
+</section>
+</main>
+<script>
+const KEY="ilan_vitrini_admin";
+let ads=JSON.parse(localStorage.getItem(KEY)||"[]");
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(ads));
+ render();
+}
+
+function render(){
+ const list=document.getElementById("list");
+ list.innerHTML="";
+ if(!ads.length){
+ list.innerHTML="<p>Henüz ilan eklenmedi.</p>";
+ return;
+ }
+ ads.forEach((ad,i)=>{
+ const div=document.createElement("div");
+ div.className="item";
+ const img=document.createElement("img");
+ img.src=ad.photo;
+ img.className="preview";
+ const h=document.createElement("h3");
+ h.textContent=ad.title;
+ const p=document.createElement("p");
+ p.textContent=ad.description;
+ const b=document.createElement("button");
+ b.className="delete";
+ b.textContent="İlanı Sil";
+ b.onclick=()=>{if(confirm("Bu ilan silinsin mi?")){ads.splice(i,1);save();}};
+ div.append(img,h,p,b);
+ list.appendChild(div);
+ });
+}
+
+document.getElementById("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=document.getElementById("photo").files[0];
+ if(!file)return;
+ if(file.size>1500000){
+ alert("Fotoğraf 1,5 MB'dan küçük olmalı.");
+ return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+ ads.unshift({
+ title:document.getElementById("title").value,
+ description:document.getElementById("description").value,
+ photo:reader.result
+ });
+ try{
+ save();
+ e.target.reset();
+ alert("İlan eklendi!");
+ }catch(err){
+ alert("Depolama alanı doldu. Daha küçük fotoğraf deneyin.");
+ }
+ };
+ reader.readAsDataURL(file);
+});
+render();
+</script>
+</body>
+</html>
