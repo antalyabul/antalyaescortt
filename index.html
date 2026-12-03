@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="İlan vitrini">
+  <title>İlan Vitrini</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="heart">♥</span><span id="siteName">İlan Vitrini</span></a>
+    <span class="header-note">Güncel ilanlar</span>
+  </header>
+  <main class="page">
+    <section class="intro">
+      <div class="intro-heart">♥</div>
+      <h1>İlanlarımız</h1>
+      <p>İlgilendiğiniz ilana dokunarak detayını görüntüleyin.</p>
+    </section>
+    <section id="listingGrid" class="listing-grid" aria-label="İlanlar"></section>
+    <nav class="pagination" aria-label="Sayfalar">
+      <button id="prev" type="button" disabled>‹ Önceki</button>
+      <span id="pageLabel">1 / 1</span>
+      <button id="next" type="button" disabled>Sonraki ›</button>
+    </nav>
+  </main>
+  <footer>♥ <span id="footerName">İlan Vitrini</span></footer>
+  <script src="listings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
